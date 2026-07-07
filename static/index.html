@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Precious Sentiment Analysis</title>
+<meta name="description" content="AI-powered sentiment analysis dashboard — classify customer reviews as Positive, Negative, or Neutral.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+</head>
+<body>
+
+<div id="loader"><div class="loader-tag">LOADING INSIGHTS…</div><div class="loader-bar"></div></div>
+
+<div class="app-shell">
+
+  <!-- ============ SIDEBAR ============ -->
+  <aside id="sidebar" class="sidebar">
+    <div class="brand">💜 Precious<span>Sentiment</span></div>
+    <nav>
+      <ul>
+        <li><a href="#" data-page="home" class="nav-link active">🏠 Home</a></li>
+        <li><a href="#" data-page="dashboard" class="nav-link">📊 Dashboard</a></li>
+        <li><a href="#" data-page="analysis" class="nav-link">🤖 AI Analysis</a></li>
+        <li><a href="#" data-page="insights" class="nav-link">📈 Insights Report</a></li>
+        <li><a href="#" data-page="dataset" class="nav-link">📂 Dataset</a></li>
+        <li><a href="#" data-page="technical" class="nav-link">💡 Technical Explanation</a></li>
+      </ul>
+    </nav>
+    <button id="theme-toggle">🌙 Dark Mode</button>
+  </aside>
+
+  <!-- ============ MAIN ============ -->
+  <main class="main">
+    <header class="topbar">
+      <button id="hamburger" aria-label="Menu"><span></span><span></span><span></span></button>
+      <span id="page-title">Home</span>
+    </header>
+
+    <!-- ============ HOME ============ -->
+    <section id="home" class="page active">
+      <div class="hero card">
+        <div class="eyebrow">AI for Data Analysis &amp; Insights</div>
+        <h1>💜 Precious Sentiment Analysis</h1>
+        <p>An AI-powered application that analyzes text and classifies it as <strong>Positive</strong>, <strong>Negative</strong>, or <strong>Neutral</strong> — turning customer reviews and feedback into clear, actionable insights using NLP and data visualization.</p>
+        <div class="hero-actions">
+          <button class="btn btn-ghost" data-goto="dataset">📂 Upload Dataset</button>
+          <button class="btn btn-primary" id="analyze-sample-btn">✨ Analyze Sample Reviews</button>
+        </div>
+      </div>
+      <div class="feature-grid">
+        <div class="card feature-card"><div class="feature-icon">🧠</div><h4>Real NLP Sentiment Engine</h4><p>Powered by VADER — a lexicon-based sentiment model built for short-form text like reviews.</p></div>
+        <div class="card feature-card"><div class="feature-icon">📊</div><h4>Interactive Dashboard</h4><p>Pie charts, bar charts, and word frequency, updated instantly from your data.</p></div>
+        <div class="card feature-card"><div class="feature-icon">📥</div><h4>Upload Your Own Data</h4><p>CSV, TXT, or Excel — or just use the built-in sample reviews to try it instantly.</p></div>
+      </div>
+    </section>
+
+    <!-- ============ DASHBOARD ============ -->
+    <section id="dashboard" class="page">
+      <div class="stat-grid">
+        <div class="card stat-card"><span class="stat-num" id="stat-total">0</span><span class="stat-lbl">Total Reviews</span></div>
+        <div class="card stat-card positive"><span class="stat-num" id="stat-positive">0</span><span class="stat-lbl">Positive</span></div>
+        <div class="card stat-card negative"><span class="stat-num" id="stat-negative">0</span><span class="stat-lbl">Negative</span></div>
+        <div class="card stat-card neutral"><span class="stat-num" id="stat-neutral">0</span><span class="stat-lbl">Neutral</span></div>
+        <div class="card stat-card score"><span class="stat-num" id="stat-score">0.00</span><span class="stat-lbl">Sentiment Score</span></div>
+      </div>
+      <div class="card ai-summary-card">
+        <h4>🤖 AI Insights Summary</h4>
+        <p id="dashboard-summary">Run an analysis to see a generated summary here.</p>
+      </div>
+      <div class="chart-grid">
+        <div class="card chart-card"><h4>Sentiment Distribution</h4><canvas id="pie-chart"></canvas></div>
+        <div class="card chart-card"><h4>Word Frequency</h4><canvas id="bar-chart"></canvas></div>
+      </div>
+    </section>
+
+    <!-- ============ AI ANALYSIS ============ -->
+    <section id="analysis" class="page">
+      <div class="card analysis-panel">
+        <label class="field-label" for="analysis-input">Enter text to analyze</label>
+        <textarea id="analysis-input" placeholder="Paste a customer review or comment here…"></textarea>
+        <button class="btn btn-primary" id="analyze-single-btn">⚡ Analyze</button>
+      </div>
+      <div class="card analysis-result hidden" id="analysis-result">
+        <div class="result-row"><span class="result-label">Sentiment Prediction</span><span id="res-sentiment" class="result-pill"></span></div>
+        <div class="result-row"><span class="result-label">Confidence Score</span><span id="res-confidence" class="result-value"></span></div>
+        <div class="result-row"><span class="result-label">Emotion Detected</span><span id="res-emotion" class="result-value"></span></div>
+        <div class="result-row"><span class="result-label">Key Keywords</span><span id="res-keywords" class="result-value"></span></div>
+        <div class="result-summary"><h4>AI-Generated Summary</h4><p id="res-summary"></p></div>
+      </div>
+    </section>
+
+    <!-- ============ INSIGHTS REPORT ============ -->
+    <section id="insights" class="page">
+      <div class="card">
+        <h4>📈 Overall Customer Satisfaction</h4>
+        <p id="insight-satisfaction">Run an analysis to generate this report.</p>
+      </div>
+      <div class="insight-grid">
+        <div class="card">
+          <h4>😊 Most Appreciated</h4>
+          <ul id="insight-positive" class="pill-list"></ul>
+        </div>
+        <div class="card">
+          <h4>😕 Most Common Complaints</h4>
+          <ul id="insight-negative" class="pill-list"></ul>
+        </div>
+      </div>
+      <div class="card">
+        <h4>💡 Recommendations</h4>
+        <ul id="insight-recommendations" class="rec-list"></ul>
+      </div>
+      <button class="btn btn-primary" id="download-report-btn">⬇ Download Report (PDF)</button>
+    </section>
+
+    <!-- ============ DATASET ============ -->
+    <section id="dataset" class="page">
+      <div class="card upload-panel">
+        <h4>📂 Upload Dataset</h4>
+        <p class="muted">Accepts CSV, TXT (one review per line), or Excel (.xlsx) files.</p>
+        <div class="dropzone" id="dropzone">
+          <span>Drag &amp; drop a file here, or click to browse</span>
+          <input type="file" id="file-input" accept=".csv,.txt,.xlsx" hidden>
+        </div>
+        <div class="upload-actions">
+          <button class="btn btn-ghost" id="load-sample-btn">Load Sample Data</button>
+          <button class="btn btn-primary" id="run-analysis-btn">▶ Run Sentiment Analysis</button>
+        </div>
+        <div id="upload-status" class="upload-status"></div>
+      </div>
+      <div class="card">
+        <h4>Preview</h4>
+        <div class="table-wrap">
+          <table id="preview-table">
+            <thead><tr><th>Review</th><th>Sentiment</th></tr></thead>
+            <tbody id="preview-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ TECHNICAL EXPLANATION ============ -->
+    <section id="technical" class="page">
+      <div class="card tech-card">
+        <h4>Sentiment Analysis</h4>
+        <p>Sentiment analysis is the process of determining whether a piece of text expresses a positive, negative, or neutral opinion. It's widely used to understand customer feedback at scale, without reading every review manually.</p>
+      </div>
+      <div class="card tech-card">
+        <h4>Natural Language Processing (NLP)</h4>
+        <p>NLP is the field of AI focused on helping computers understand human language — covering everything from breaking text into words (tokenization) to understanding tone and meaning.</p>
+      </div>
+      <div class="card tech-card">
+        <h4>Text Classification</h4>
+        <p>This app classifies each review into one of three categories — Positive, Negative, or Neutral — based on the words and phrases it contains and how strongly they lean in each direction.</p>
+      </div>
+      <div class="card tech-card">
+        <h4>Machine Learning Basics</h4>
+        <p>Rather than following rigid rules, ML-based approaches learn patterns from data. This app uses VADER, a lexicon-and-rule-based model tuned specifically for short, informal text like reviews and social posts.</p>
+      </div>
+      <div class="card tech-card">
+        <h4>Data Visualization</h4>
+        <p>Charts turn raw numbers into patterns you can actually see — a pie chart shows sentiment split at a glance, while a bar chart reveals which words come up most often.</p>
+      </div>
+      <div class="card tech-card">
+        <h4>AI-Assisted Insights Generation</h4>
+        <p>Beyond just classifying text, this app aggregates results across many reviews to surface common themes, praised features, and complaint patterns — turning individual data points into a business-ready summary.</p>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<div id="toast" class="toast"></div>
+<script src="script.js"></script>
+</body>
+</html>
